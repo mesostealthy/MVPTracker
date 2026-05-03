@@ -54,7 +54,7 @@ function NS:TestMode_Refresh_Content()
 	-- sort by name
 	sortAscending = true
 	local tabID = MVPTFrame.selectedTab
-	NS.Players = NS:SortTableByColumn(NS.Players, MVPTFrame.sortType, sortAscending)
+	NS:SortTableByColumn(NS.Players, MVPTFrame.sortType, sortAscending)
 	local dataProvider = CreateDataProvider()
 	for index, info in pairs(NS.Players) do
 		-- all?
@@ -196,7 +196,7 @@ function NS:TestMode_Create_Frame()
 		-- sort by column
 		local tabID = frame:GetID()
 		PanelTemplates_SetTab(MVPTFrame, tabID)
-		NS.Players = NS:SortTableByColumn(NS.Players, "name", true)
+		NS:SortTableByColumn(NS.Players, "name", true)
 		local dataProvider = CreateDataProvider()
 		for index, info in pairs(NS.Players) do
 			-- all?
@@ -306,7 +306,7 @@ function NS:TestMode_Create_Frame()
 
 				-- sort by column
 				local tabID = MVPTFrame.selectedTab
-				NS.Players = NS:SortTableByColumn(NS.Players, frame.sortType, sortAscending)
+				NS:SortTableByColumn(NS.Players, frame.sortType, sortAscending)
 				local dataProvider = CreateDataProvider()
 				for index, info in pairs(NS.Players) do
 					-- all?

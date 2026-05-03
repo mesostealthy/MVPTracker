@@ -10,6 +10,7 @@ NS.Frames = {}
 NS.Players = {}
 NS.inInstance = nil
 NS.instanceType = nil
+NS.scoresLoaded = false
 
 -- local variables
 local framesCreated = false
@@ -46,6 +47,8 @@ end
 function NS:PVPMatchResults_Refresh_Content()
 	-- process all
 	local settings = NS.db.global.EditMode
+	local hR, hG, hB = PVPMatchStyle.PanelColors[1]:GetRGB()
+	local aR, aG, aB = PVPMatchStyle.PanelColors[3]:GetRGB()
 	for name, data in pairs(settings) do
 		-- frame exists?
 		if (NS.Frames[name]) then
@@ -57,11 +60,17 @@ function NS:PVPMatchResults_Refresh_Content()
 				NS.Frames[name]:SetPoint(settings[name].point, anchoredTo, settings[name].point, settings[name].x, settings[name].y)
 			end
 
-			-- sort table by column
+			-- setup sort criteria
+			local sortedPlayers = CopyTable(NS.Players)
 			local sortColumn = NS.Constants[name].SortColumn
-			local hR, hG, hB = PVPMatchStyle.PanelColors[1]:GetRGB()
-			local aR, aG, aB = PVPMatchStyle.PanelColors[3]:GetRGB()
-			local sortedPlayers = NS:SortTableByColumn(NS.Players, sortColumn)
+			local criteria = {
+				{ field = "faction", order = "DESC" },
+				{ field = sortColumn, order = "DESC" },
+				{ field = "name", order = "ASC" }
+			}
+
+			-- sort table by columns
+			NS:SortTableByColumns(sortedPlayers, criteria)
 			if (sortedPlayers and (#sortedPlayers > 0)) then
 				-- process all
 				local index = 1
@@ -427,10 +436,12 @@ local function OnEvent(self, event, ...)
 	-- PLAYER_ENTERING_WORLD?
 	if (event == "PLAYER_ENTERING_WORLD") then
 		-- is in instance?
+		NS.scoresLoaded = false
 		NS.inInstance, NS.instanceType = IsInInstance()
 	-- PLAYER_LEAVING_WORLD?
 	elseif (event == "PLAYER_LEAVING_WORLD") then
 		-- process all
+		NS.scoresLoaded = false
 		for name, frame in pairs(NS.Frames) do
 			-- shown?
 			if (frame:IsShown()) then
@@ -447,6 +458,7 @@ local function OnEvent(self, event, ...)
 		end
 
 		-- check PVPMatchResults selectedTab
+		NS.scoresLoaded = false
 		local selectedTab = PanelTemplates_GetSelectedTab(PVPMatchResults)
 		if (selectedTab ~= 1) then
 			-- set battlefield score faction to ALL
@@ -463,33 +475,39 @@ local function OnEvent(self, event, ...)
 		-- check match state
 		local state = C_PvP.GetActiveMatchState()
 		if (state == Enum.PvPMatchState.Complete) then
-			-- check PVPMatchResults selectedTab
-			local selectedTab = PanelTemplates_GetSelectedTab(PVPMatchResults)
-			if (selectedTab ~= 1) then
-				-- set battlefield score faction to ALL
-				SetBattlefieldScoreFaction(-1)
-			else
-				-- process all
-				NS.Players = {}
-				for i=1, GetNumBattlefieldScores() do
-					-- get score info
-					local info = C_PvP.GetScoreInfo(i)
-					if (info and info.name) then
-						-- insert
-						tinsert(NS.Players, info)
+			-- scores not loaded  yet?
+			if (not NS.scoresLoaded) then
+				-- check PVPMatchResults selectedTab
+				local selectedTab = PanelTemplates_GetSelectedTab(PVPMatchResults)
+				if (selectedTab ~= 1) then
+					-- set battlefield score faction to ALL
+					SetBattlefieldScoreFaction(-1)
+				else
+					-- process all
+					NS.Players = {}
+					for i=1, GetNumBattlefieldScores() do
+						-- get score info
+						local info = C_PvP.GetScoreInfo(i)
+						if (info and info.name) then
+							-- insert
+							tinsert(NS.Players, info)
+						end
 					end
-				end
 
-				-- refresh content
-				NS:PVPMatchResults_Refresh_Content()
+					-- refresh content
+					NS:PVPMatchResults_Refresh_Content()
 
-				-- process all
-				for name, frame in pairs(NS.Frames) do
-					-- not shown?
-					if (not frame:IsShown()) then
-						-- show
-						frame:Show()
+					-- process all
+					for name, frame in pairs(NS.Frames) do
+						-- not shown?
+						if (not frame:IsShown()) then
+							-- show
+							frame:Show()
+						end
 					end
+
+					-- scores loaded
+					NS.scoresLoaded = true
 				end
 			end
 		end

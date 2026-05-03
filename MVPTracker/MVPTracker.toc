@@ -1,6 +1,6 @@
 ## Interface: 120005
 ## Title: MVP Tracker
-## Version: v1.00 (rc1)
+## Version: v1.01
 ## Author: Mesostealthy
 ## SavedVariables: MVPTrackerDB
 

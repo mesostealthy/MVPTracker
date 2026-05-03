@@ -16,5 +16,6 @@ The core features include:
 Latest Updates:
 -----------------------
 
-v1.00 (rc1):
--Initial release for v12.0.5 WOW client.
+v1.01:
+-Does not refresh the TOP frames when you sort the main data anymore.
+-Table sorting has now been optimized and checks for secret values first.
